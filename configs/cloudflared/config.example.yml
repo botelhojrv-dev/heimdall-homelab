@@ -1,0 +1,12 @@
+# ~/.cloudflared/config.yml  (exemplo — NÃO colocar credenciais reais aqui)
+# O UUID do túnel e o caminho do JSON de credenciais ficam fora do git.
+
+tunnel: <TUNNEL_UUID>
+credentials-file: /home/eliric/.cloudflared/<TUNNEL_UUID>.json
+
+ingress:
+  - hostname: jellyfin.botelho.works
+    service: http://127.0.0.1:80
+  # - hostname: outro.botelho.works
+  #   service: http://127.0.0.1:8080
+  - service: http_status:404

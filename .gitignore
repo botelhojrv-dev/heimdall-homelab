@@ -1,0 +1,13 @@
+# credenciais e segredos
+*.json
+.env
+*.key
+*.pem
+
+# cloudflared real
+cloudflared/config.yml
+cert.pem
+
+# sistema
+.DS_Store
+*~
