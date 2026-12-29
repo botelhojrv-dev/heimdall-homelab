@@ -50,5 +50,5 @@ O ICMP é aceito na LAN, útil para diagnóstico rápido de queda de energia
 |---|---|---|
 | 22/tcp | SSH | LAN + Tailscale |
 | 9090/tcp | Cockpit | LAN + Tailscale |
-| 8096/tcp | Jellyfin | apenas local (nginx faz o proxy) |
+| 8096/tcp | Jellyfin | escuta em 0.0.0.0, bloqueado pelo UFW |
 | 443/tcp | nginx | local (via tunnel) |
