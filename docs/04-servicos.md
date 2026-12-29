@@ -10,9 +10,9 @@ systemctl status jellyfin
 journalctl -u jellyfin -n 100 --no-pager
 ```
 
-Escuta em `0.0.0.0:8096` (padrão do pacote) e responde a qualquer host da
-LAN — o UFW está inativo no servidor (ver doc 03). A publicação externa
-passa pelo nginx, que faz o proxy para `127.0.0.1:8096`.
+Escuta em `0.0.0.0:8096` (padrão do pacote), mas o UFW bloqueia a porta: não
+há regra para 8096, então o acesso chega apenas pelo nginx local, que faz o
+proxy para `127.0.0.1:8096`.
 
 ### Usuários
 

@@ -19,7 +19,7 @@ tailscale status
 
 A interface `tailscale0` é tratada pelo UFW como rede administrativa.
 
-## UFW
+## UFW — receita de configuração
 
 Política padrão: negar tudo o que entra, permitir o que sai.
 
@@ -44,46 +44,47 @@ sudo ufw status verbose
 O ICMP é aceito na LAN, útil para diagnóstico rápido de queda de energia
 (quando o servidor não responde ao ping, provavelmente está desligado).
 
-## Estado medido do firewall (2026-12-29)
+## Estado ativo do firewall (2026-12-29)
 
-O UFW esta **inativo** no heimdall: `sudo ufw status verbose` devolve
-`Estado: inativo`. Confirmado da geladeiravelha:
+UFW ativo, política `deny (incoming) / allow (outgoing) / deny (routed)`.
+Regras em vigor (`sudo ufw status verbose`):
 
 ```
-$ curl -I http://192.168.15.78:8096
-HTTP/1.1 302 Found
-Server: Kestrel
+To                          Action      From
+--                          ------      ----
+9090/tcp on tailscale0      ALLOW IN    Anywhere
+9090/tcp                    ALLOW IN    192.168.15.0/24
+22/tcp                      ALLOW IN    192.168.15.0/24
+22/tcp on tailscale0        ALLOW IN    Anywhere
+9090/tcp (v6) on tailscale0 ALLOW IN    Anywhere (v6)
+22/tcp (v6) on tailscale0   ALLOW IN    Anywhere (v6)
 ```
 
-Ou seja, Jellyfin (8096), Cockpit (9090) e SSH (22) respondem a qualquer
-dispositivo da LAN. A postura atual e a de rede domestica confiavel; a
-segmentacao descrita acima nos blocos de UFW e **proposta**, nao estado
-em vigor. Ver "Proximos passos".
+SSH e Cockpit aceitam origem apenas da LAN (`192.168.15.0/24`) ou da
+interface `tailscale0`. A regra genérica `OpenSSH ALLOW IN Anywhere` que
+existia foi removida — com IPv6 global na máquina (`2804:7f0:...`), deixá-la
+significaria SSH potencialmente exposto à internet.
+
+O Jellyfin (8096) não tem regra e não responde à LAN; fica atrás do nginx,
+que faz proxy no mesmo host.
 
 ## Superfície exposta (estado atual)
 
 | Porta | Serviço | Origem permitida |
 |---|---|---|
-| 22/tcp | SSH | LAN + Tailscale (sem firewall ativo) |
-| 9090/tcp | Cockpit | LAN + Tailscale (sem firewall ativo) |
-| 8096/tcp | Jellyfin | escuta em 0.0.0.0 — acessivel a qualquer host da LAN |
+| 22/tcp | SSH | LAN + Tailscale |
+| 9090/tcp | Cockpit | LAN + Tailscale |
+| 8096/tcp | Jellyfin | apenas local (via nginx) |
 | 443/tcp | nginx | local (via tunnel) |
 
-## Proximos passos (seguranca)
+## Verificação da mudança
 
-1. Ativar o UFW no heimdall com as regras de `configs/ufw/regras.md`:
+- `ssh eliric@192.168.15.78 'hostname'` → `heimdall`
+- `curl -I https://jellyfin.botelho.works` → `HTTP/2 302` via Cloudflare
+- `curl -I http://192.168.15.78:8096` (antes) → recusado após o UFW
 
-   ```bash
-   sudo ufw default deny incoming
-   sudo ufw default allow outgoing
-   sudo ufw allow from 192.168.15.0/24 to any port 22 proto tcp
-   sudo ufw allow in on tailscale0 to any port 22 proto tcp
-   sudo ufw allow from 192.168.15.0/24 to any port 9090 proto tcp
-   sudo ufw allow in on tailscale0 to any port 9090 proto tcp
-   sudo ufw enable
-   ```
+## Pendencias
 
-2. Reavaliar se o Jellyfin deve continuar em `0.0.0.0:8096` (acessivel na
-   LAN) ou se basta o proxy do nginx.
-3. Confirmar que o acesso externo continua apenas por Cloudflare Tunnel
-   (jellyfin.botelho.works) e Tailscale.
+- Aplicar as atualizacoes pendentes e reiniciar (`/var/run/reboot-required`).
+- Reavaliar se o Jellyfin deve continuar escutando em `0.0.0.0:8096` ou
+  apenas em `127.0.0.1` (hoje o bloqueio e pelo UFW).
