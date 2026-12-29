@@ -22,7 +22,7 @@ flowchart LR
 | nginx | Front door / reverse proxy por subdomínio |
 | Cloudflare Tunnel | Exposição externa sem port forwarding (`/etc/cloudflared/config.yml`) |
 | Tailscale | Acesso remoto administrativo (SSH, Cockpit) |
-| UFW | Firewall restrito à LAN e à interface Tailscale |
+| UFW | Firewall (atualmente inativo; regras propostas em `configs/ufw/regras.md`) |
 | Jellyfin | Servidor de mídia, serviço nativo (sem Docker) |
 | Cockpit | Administração web na porta 9090 |
 
